@@ -1,0 +1,67 @@
+/* Background */
+.stApp {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Title */
+.main-title {
+    text-align: center;
+    color: white;
+    font-size: 42px;
+    font-weight: 800;
+    margin-top: 10px;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+}
+
+.sub-title {
+    text-align: center;
+    color: #e0e0ff;
+    font-size: 18px;
+    margin-bottom: 30px;
+}
+
+/* Chat Box */
+.chat-box {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    margin-bottom: 20px;
+}
+
+/* User Message - Right side, Purple */
+.user-msg {
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    color: white;
+    padding: 12px 18px;
+    border-radius: 18px 18px 4px 18px;
+    margin: 10px 0 10px 40px;
+    text-align: right;
+    font-weight: 500;
+}
+
+/* Bot Message - Left side, Grey */
+.bot-msg {
+    background: #f1f3f8;
+    color: #333;
+    padding: 12px 18px;
+    border-radius: 18px 18px 18px 4px;
+    margin: 10px 40px 10px 0;
+    border-left: 4px solid #764ba2;
+}
+
+/* Buttons */
+.stButton>button {
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    color: white;
+    border-radius: 12px;
+    font-weight: bold;
+    border: none;
+    padding: 10px 20px;
+}
+
+/* Input Box */
+.stTextInput>div>div>input {
+    border-radius: 12px;
+    border: 2px solid #667eea;
+}
