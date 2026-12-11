@@ -14,7 +14,7 @@ from IPython.display import display
 from IPython.display import Markdown
 
 
-os.environ["GOOGLE_API_KEY"] = "your API key"
+os.environ["GOOGLE_API_KEY"] = os.getenv("GOOGLE_API_KEY") 
 genai.configure(api_key=os.environ["GOOGLE_API_KEY"])
 ## Function to load OpenAI model and get respones
 model = genai.GenerativeModel("gemini-pro")
