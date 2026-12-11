@@ -1,12 +1,15 @@
 import streamlit as st
 import re
 from langchain_helper import get_qa_chain, create_vector_db
+from style import apply_style
+apply_style()
+st.markdown("""
+<div style="background: linear-gradient(135deg, #132054, #1A2F7A); padding: 22px 28px; border-radius: 18px; border: 1px solid #D4AF37; margin-bottom: 22px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+    <h2 style="color: white !important; margin: 0; font-size: 26px;">✨ How can we help you today?</h2>
+    <p style="color: #D4AF37 !important; margin: 6px 0 0 0; font-size: 14px;">Fast • Secure • 24x7 Support &nbsp; | &nbsp; Avg. reply in 2 mins</p>
+</div>
+""", unsafe_allow_html=True)
 
-# ===== CSS Load =====
-with open("style.css") as f:
-    st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
-
-st.set_page_config(page_title="Customer Service Chatbot", page_icon="🤖", layout="centered")
 
 # =========================================================
 # TASK 1 - Sentiment + Escalation
