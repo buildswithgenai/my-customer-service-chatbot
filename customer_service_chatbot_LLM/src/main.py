@@ -22,7 +22,7 @@ st.markdown("""
 # =========================================================
 @st.cache_data
 def load_dataset():
-    for path in ["dataset.csv", "dataset/dataset.csv", "../dataset/dataset.csv", "data/dataset.csv"]:
+    for path in ["dataset.csv", "dataset/dataset.csv", "../dataset/dataset.csv", "data/dataset.csv", "customer_service_chatbot_LLM/dataset/dataset.csv"]:
         if os.path.exists(path):
             try:
                 df = pd.read_csv(path, encoding="latin1")
