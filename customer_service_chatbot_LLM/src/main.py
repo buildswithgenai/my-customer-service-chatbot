@@ -5,6 +5,12 @@ import re
 import os
 
 try:
+    if "GOOGLE_API_KEY" in st.secrets:
+        os.environ["GOOGLE_API_KEY"] = st.secrets["GOOGLE_API_KEY"]
+except Exception:
+    pass
+
+try:
     from style import apply_style
     apply_style()
 except:
@@ -18,7 +24,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # =========================================================
-# DATASET LOAD - Backup ke liye, agar LangChain fail ho
+# DATASET LOAD 
 # =========================================================
 @st.cache_data
 def load_dataset():
@@ -37,13 +43,13 @@ def load_dataset():
 df = load_dataset()
 
 # =========================================================
-# LANGCHAIN SETUP - Yehi asli project ka dil hai
+# LANGCHAIN SETUP 
 # =========================================================
 @st.cache_resource
 def load_qa_chain():
     try:
         from langchain_helper import get_qa_chain, create_vector_db
-        # Agar faiss_index nahi bana to pehli baar bana do
+        
         if not os.path.exists("faiss_index"):
             create_vector_db()
         return get_qa_chain()
@@ -65,7 +71,7 @@ def get_answer_langchain(user_input):
         return None
 
 def get_answer_dataset(user_input):
-    # Fallback - agar LangChain fail ho jaye to dataset se direct
+    
     if df.empty:
         return None
     stopwords = {"can","i","is","the","a","an","what","how","do","you","me","my","this","that","it","in","for","of","to","will","if","there","any","have","has","are"}
@@ -192,7 +198,7 @@ if send and user_input:
         answer = "I don't know from the authorized policy. I have created a ticket for human review.\n\n📄 Source: Not found in dataset.csv"
     else:
         with st.spinner("Thinking..."):
-            # PEHLE LangChain se try karo, FAIL ho to dataset se
+           
             answer = get_answer_langchain(user_input)
             if answer is None:
                 dataset_answer = get_answer_dataset(user_input)
@@ -207,8 +213,6 @@ if send and user_input:
 
     st.session_state.history.append({"role":"assistant","content":answer})
 
-    # FIX: Ticket sirf 1 baar banega - pehle se bana hai to dobara nahi
-    # OOS / I don't know wale case me upar hi ticket ban chuka hai
     ticket_already_created = "I have created a ticket" in answer
 
     if escalate:
@@ -218,7 +222,7 @@ if send and user_input:
         ticket = create_ticket(user_input, sentiment, escalate)
         st.success(f"🎫 Task 2 - Ticket Created: {ticket['id']} | Priority: {ticket['priority']} | SLA: {ticket['sla']}")
     elif ticket_already_created:
-        # Upar wala ticket hi dikha do, naya mat banao
+        
         last_ticket = st.session_state.tickets[-1]
         st.success(f"🎫 Task 2 - Ticket Created: {last_ticket['id']} | Priority: {last_ticket['priority']} | SLA: {last_ticket['sla']}")
     st.rerun()

@@ -10,15 +10,14 @@ import os
 from dotenv import load_dotenv
 load_dotenv()
 
-# 1. MODEL FIX - gemini-3.5-flash exist nahi karta, ye wala sahi hai
+
 llm = ChatGoogleGenerativeAI(
     model="gemini-1.5-flash",
     google_api_key=os.environ.get("GOOGLE_API_KEY"),
     temperature=0.1
 )
 
-# 2. EMBEDDING FIX - instructor-large ki jagah halka + fast wala
-# Streamlit Cloud pe bhi chalega
+
 instructor_embeddings = HuggingFaceEmbeddings(
     model_name="sentence-transformers/all-MiniLM-L6-v2"
 )
@@ -26,7 +25,7 @@ instructor_embeddings = HuggingFaceEmbeddings(
 vectordb_file_path = "faiss_index"
 
 def find_dataset_path():
-    # Jahan bhi dataset.csv ho, khud dhoond lega
+    
     for p in ["dataset.csv", "dataset/dataset.csv", "../dataset/dataset.csv", "data/dataset.csv"]:
         if os.path.exists(p):
             return p
@@ -36,14 +35,13 @@ def create_vector_db():
     path = find_dataset_path()
     print(f"Loading dataset from: {path}")
 
-    # 3. CSVLoader ki jagah pandas - taaki prompt + response DONO aaye
-    # CSVLoader sirf prompt leta tha, isliye jawab nahi milta tha
+    
     df = pd.read_csv(path, encoding="latin1")
     df = df.dropna(subset=["prompt", "response"])
 
     docs = []
     for _, row in df.iterrows():
-        # page_content me dono rakho - LLM ko context me response chahiye
+       
         text = f"Question: {row['prompt']}\nAnswer: {row['response']}"
         docs.append(Document(page_content=text, metadata={"prompt": str(row['prompt'])}))
 
@@ -60,7 +58,7 @@ def get_qa_chain():
         allow_dangerous_deserialization=True
     )
 
-    # score_threshold hataya - warna har baar I don't know bolega
+    
     retriever = vectordb.as_retriever(search_kwargs={"k": 3})
 
     prompt_template = """Given the following context and a question, generate an answer based on this context only.
@@ -89,6 +87,6 @@ def get_qa_chain():
 if __name__ == "__main__":
     create_vector_db()
     chain = get_qa_chain()
-    # 4. OLD tarika chain("hello?") ab nahi chalta, invoke use karo
+    
     result = chain.invoke({"query": "Do we have an EMI option?"})
     print(result["result"])
