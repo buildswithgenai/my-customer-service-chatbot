@@ -6,10 +6,15 @@ from langchain_classic.chains import RetrievalQA
 from langchain_core.documents import Document
 import pandas as pd
 import os
-
+import streamlit as st
 from dotenv import load_dotenv
 load_dotenv()
 
+try:
+    if "GOOGLE_API_KEY" in st.secrets:
+        os.environ["GOOGLE_API_KEY"] = st.secrets["GOOGLE_API_KEY"]
+except Exception:
+    pass
 
 llm = ChatGoogleGenerativeAI(
     model="gemini-1.5-flash",

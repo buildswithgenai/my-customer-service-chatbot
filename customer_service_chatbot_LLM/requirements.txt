@@ -12,3 +12,5 @@ Pillow
 pandas
 langchain-google-genai
 langchain-community
+langchain-huggingface
+langchain-core
