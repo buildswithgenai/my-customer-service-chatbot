@@ -5,3 +5,10 @@ tiktoken
 faiss-cpu
 protobuf
 sentence-transformers
+pypdf
+python-docx
+pytesseract
+Pillow
+pandas
+langchain-google-genai
+langchain-community
