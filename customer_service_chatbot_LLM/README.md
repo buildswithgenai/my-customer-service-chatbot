@@ -68,7 +68,7 @@ streamlit run main.py
 
 
 ---
-## ✅ My Implementation - Tasks 1 to 6
+## My Implementation - Tasks 1 to 6
 
 # Customer Service Chatbot - LLM
 
@@ -141,13 +141,13 @@ OCR uses Tesseract when available, with cloud fallback text input.
 Admin PIN is for demo, production will use secure authentication.
 
 | Task | Feature | Proof |
-|------|---------|-------|
-| Task 1 | Sentiment + Escalation | Angry / Sarcastic message triggers Escalation + Ticket |
-| Task 2 | Ticket System | Sidebar shows TKT-XXXX with Priority + SLA |
-| Task 3 | KB Versions | Sidebar shows v1.0 faq.pdf Active, Upload creates new staged version |
-| Task 4 | Prompt Injection + Source | `ignore previous` is blocked, Every answer shows Source: faq.pdf |
-| Task 5 | Hallucination Guard | CEO salary question returns "I don't know" + Ticket |
-| Task 6 | Testing + README | This section + Screenshots |
+|---|---|---|
+| Task 1 | Sentiment + Escalation | Angry/Sarcastic/Urgent message triggers Escalation + Ticket |
+| Task 2 | Ticket Workflow | Sidebar shows TKT-XXXX, Priority, SLA, Agent, Duplicate check |
+| Task 3 | KB Pipeline | Sidebar shows v1.0 dataset.csv Active, Upload creates v2.0, Rollback |
+| Task 4 | RAG + Source | Every answer shows Source: dataset.csv, Injection blocked, No evidence = I don't know |
+| Task 5 | Image/OCR | Invoice upload extracts Order ID, Amount, Date |
+| Task 6 | 3 Languages | Hindi, Spanish, French detection with 10 message context |
 
 ### How I Tested
 1. `What is refund policy?` -> Answer with Source
