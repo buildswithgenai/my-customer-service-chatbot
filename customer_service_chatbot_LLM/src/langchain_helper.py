@@ -1,97 +1,57 @@
-from langchain_community.vectorstores import FAISS
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_core.prompts import PromptTemplate
-from langchain_classic.chains import RetrievalQA
-from langchain_core.documents import Document
-import pandas as pd
-import os
-import streamlit as st
-from dotenv import load_dotenv
-load_dotenv()
-
+import os, pandas as pd
 try:
+    import streamlit as st
     if "GOOGLE_API_KEY" in st.secrets:
         os.environ["GOOGLE_API_KEY"] = st.secrets["GOOGLE_API_KEY"]
 except Exception:
     pass
 
-llm = ChatGoogleGenerativeAI(
-    model="gemini-1.5-flash",
-    google_api_key=os.environ.get("GOOGLE_API_KEY"),
-    temperature=0.1
-)
-
-
-instructor_embeddings = HuggingFaceEmbeddings(
-    model_name="sentence-transformers/all-MiniLM-L6-v2"
-)
-
 vectordb_file_path = "faiss_index"
 
 def find_dataset_path():
-    
-    for p in ["dataset.csv", "dataset/dataset.csv", "../dataset/dataset.csv", "data/dataset.csv"]:
+    for p in ["dataset.csv","dataset/dataset.csv","data/dataset.csv","../dataset/dataset.csv"]:
         if os.path.exists(p):
             return p
     return "dataset.csv"
 
-def create_vector_db():
-    path = find_dataset_path()
-    print(f"Loading dataset from: {path}")
+def get_embeddings():
+    from langchain_huggingface import HuggingFaceEmbeddings
+    return HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
-    
-    df = pd.read_csv(path, encoding="latin1")
-    df = df.dropna(subset=["prompt", "response"])
-
-    docs = []
-    for _, row in df.iterrows():
-       
-        text = f"Question: {row['prompt']}\nAnswer: {row['response']}"
-        docs.append(Document(page_content=text, metadata={"prompt": str(row['prompt'])}))
-
-    print(f"Total docs: {len(docs)}")
-
-    vectordb = FAISS.from_documents(documents=docs, embedding=instructor_embeddings)
-    vectordb.save_local(vectordb_file_path)
-    print("Vector DB created!")
+def create_vector_db(df=None):
+    from langchain_community.vectorstores import FAISS
+    from langchain_core.documents import Document
+    if df is None:
+        df = pd.read_csv(find_dataset_path(), encoding="latin1")
+    df = df.dropna(subset=["prompt","response"])
+    docs = [Document(page_content=f"Question: {r['prompt']}\nAnswer: {r['response']}",
+            metadata={"prompt":str(r["prompt"]),"source":"dataset.csv"}) for _,r in df.iterrows()]
+    db = FAISS.from_documents(docs, get_embeddings())
+    db.save_local(vectordb_file_path)
+    return True
 
 def get_qa_chain():
-    vectordb = FAISS.load_local(
-        vectordb_file_path,
-        instructor_embeddings,
-        allow_dangerous_deserialization=True
-    )
-
-    
-    retriever = vectordb.as_retriever(search_kwargs={"k": 3})
-
-    prompt_template = """Given the following context and a question, generate an answer based on this context only.
-    In the answer try to provide as much text as possible from "Answer" section in the source document context without making much changes.
-    If the answer is not found in the context, kindly state "I don't know." Don't try to make up an answer.
-
-    CONTEXT: {context}
-
-    QUESTION: {question}"""
-
-    PROMPT = PromptTemplate(
-        template=prompt_template,
-        input_variables=["context", "question"]
-    )
-
-    chain = RetrievalQA.from_chain_type(
-        llm=llm,
-        chain_type="stuff",
-        retriever=retriever,
-        input_key="query",
-        return_source_documents=True,
-        chain_type_kwargs={"prompt": PROMPT},
-    )
-    return chain
-
-if __name__ == "__main__":
-    create_vector_db()
-    chain = get_qa_chain()
-    
-    result = chain.invoke({"query": "Do we have an EMI option?"})
-    print(result["result"])
+    # API key nahi hai to crash nahi, None return hoga aur fallback chalega
+    if not os.environ.get("GOOGLE_API_KEY"):
+        return None
+    try:
+        from langchain_community.vectorstores import FAISS
+        from langchain_google_genai import ChatGoogleGenerativeAI
+        from langchain_core.prompts import PromptTemplate
+        try:
+            from langchain_classic.chains import RetrievalQA
+        except Exception:
+            from langchain.chains import RetrievalQA
+        if not os.path.exists(vectordb_file_path):
+            create_vector_db()
+        db = FAISS.load_local(vectordb_file_path, get_embeddings(), allow_dangerous_deserialization=True)
+        llm = ChatGoogleGenerativeAI(model="gemini-2.0-flash", google_api_key=os.environ["GOOGLE_API_KEY"], temperature=0.1)
+        prompt = PromptTemplate(
+            template="Answer only from context. If not found say I don't know.\nCONTEXT:{context}\nQUESTION:{question}",
+            input_variables=["context","question"])
+        return RetrievalQA.from_chain_type(llm=llm, chain_type="stuff",
+            retriever=db.as_retriever(search_kwargs={"k":3}), input_key="query",
+            return_source_documents=True, chain_type_kwargs={"prompt":prompt})
+    except Exception as e:
+        print("LangChain error:", e)
+        return None
